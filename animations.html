@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Living Atlas of Sprint Biomechanics — Interactive Motion Lab · Dr. Syson Jose</title>
+<style>
+:root{
+  --bg:#091022;--panel:#0f172a;--card:#16223d;--line:rgba(255,255,255,.11);
+  --fg:#f8fafc;--mut:#94a3b8;--cyan:#06b6d4;--emerald:#10b981;
+  --rose:#f43f5e;--amber:#f59e0b;--indigo:#3b82f6;--violet:#8b5cf6;
+  --ff:-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(circle at 15% 0%,#162447 0%,var(--bg) 55%);
+  color:var(--fg);font-family:var(--ff);min-height:100vh;line-height:1.5;
+}
+.shell{max-width:1160px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.hero{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border:1px solid rgba(6,182,212,.35);border-radius:20px;padding:18px 22px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);
+}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#22d3ee}
+h1{margin:4px 0 2px;font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.curator{font-size:13px;color:var(--mut)}
+.curator b{color:#e2e8f0}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.sbtn{
+  all:unset;cursor:pointer;padding:9px 12px;border-radius:12px;background:var(--panel);
+  border:1px solid var(--line);display:flex;align-items:center;gap:9px;font-size:12.5px;
+  font-weight:600;transition:all .18s ease;color:#cbd5e1;
+}
+.sbtn:hover{transform:translateY(-1px);border-color:rgba(34,211,238,.55);color:#fff}
+.sbtn.on{background:linear-gradient(135deg,#0284c7,#06b6d4);color:#081020;border-color:transparent;box-shadow:0 8px 20px rgba(6,182,212,.35)}
+.snum{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.14)}
+.sbtn.on .snum{background:rgba(8,16,32,.18);color:#081020}
+.stage{
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);
+}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+.canvas-wrap{
+  background:#070d1c;border:1px solid rgba(56,189,248,.22);border-radius:16px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;background:#070d1c}
+.controls{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px;background:#0c1428;border-top:1px solid var(--line);
+}
+.cgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn{
+  all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#1e293b;color:#e2e8f0;border:1px solid var(--line);transition:all .15s;
+}
+.btn:hover{border-color:#38bdf8;color:#fff}
+.btn.active{background:#06b6d4;color:#071021;border-color:transparent}
+.btn.opt.active{background:#10b981;color:#052e16}
+.btn.risk.active{background:#f43f5e;color:#fff}
+.info{display:flex;flex-direction:column;gap:12px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(6,182,212,.14);color:#22d3ee;border:1px solid rgba(6,182,212,.35)}
+.info h2{margin:0;font-size:20px;line-height:1.25}
+.box{border-radius:14px;padding:12px 14px;font-size:13.2px;line-height:1.52}
+.box b{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+.b-mech{background:rgba(37,99,235,.13);border:1px solid rgba(96,165,250,.3);color:#dbeafe}
+.b-mech b{color:#60a5fa}
+.b-plain{background:rgba(16,185,129,.13);border:1px solid rgba(52,211,153,.3);color:#d1fae5}
+.b-plain b{color:#34d399}
+.b-fix{background:rgba(245,158,11,.13);border:1px solid rgba(251,191,36,.3);color:#fef3c7}
+.b-fix b{color:#fbbf24}
+.plate-card{display:flex;align-items:center;gap:12px;background:#0a1224;border:1px solid rgba(56,189,248,.28);border-radius:14px;padding:10px 12px}
+.plate-card img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.15);flex-shrink:0;background:#070d1c}
+.plate-cap{font-size:12px;color:#cbd5e1;line-height:1.4}
+.plate-cap b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#22d3ee;margin-bottom:2px}
+.nav-hdr{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;margin-top:4px}
+.foot{text-align:center;font-size:12px;color:var(--mut);padding-top:6px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">The Living Atlas of Sprint Biomechanics · Scan-to-Animate Motion Lab</div>
+      <h1>Interactive 60fps Biomechanics &amp; Muscle Explainers</h1>
+      <div class="curator">Articulated &amp; Curated by <b>Dr. Syson Jose, PT</b> · Inclusive.Si by MotionPlus Physio</div>
+    </div>
+    <div class="cgrp">
+      <span class="chip" id="sceneTag">Motion Scene 01 of 12</span>
+      <a class="btn active" href="SPRINT_BIOMECHANICS_ANATOMY_BOOKLET.pdf" style="text-decoration:none">26p Illustrated Book (PDF)</a>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div class="canvas-wrap">
+      <canvas id="cv" width="800" height="500"></canvas>
+      <div class="controls">
+        <div class="cgrp">
+          <button class="btn active" id="playBtn">Pause</button>
+          <button class="btn" data-spd="0.25">0.25x Slow</button>
+          <button class="btn active" data-spd="0.5">0.5x Study</button>
+          <button class="btn" data-spd="1.0">1.0x Real</button>
+        </div>
+        <div class="cgrp">
+          <button class="btn opt active" id="optBtn">Optimal Mechanics</button>
+          <button class="btn risk" id="riskBtn">Compensation / Risk</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="info">
+      <div>
+        <span class="chip" id="partPill">Part I · Functional Anatomy</span>
+        <h2 id="scTitle" style="margin-top:8px">Loading scene…</h2>
+      </div>
+      <div class="plate-card" id="plateWrap">
+        <img id="scImg" src="booklet_assets/anat_figure4_3d.png" alt="3D Anatomical Plate" onerror="document.getElementById('plateWrap').style.display='none'">
+        <div class="plate-cap"><b>Book 3D Anatomy Plate</b><span id="scImgCap">Figure-4 Full-Body Kinetic Subsystems</span></div>
+      </div>
+      <div class="box b-mech"><b>What Happens Inside the Body</b><div id="scMech"></div></div>
+      <div class="box b-plain"><b>In Plain Words (Trackside Analogy)</b><div id="scPlain"></div></div>
+      <div class="box b-fix"><b>Dr. Syson Jose's Clinical Prescription</b><div id="scFix"></div></div>
+    </aside>
+  </section>
+
+  <div class="nav-hdr">Switch Interactive Book Plate (12 Motion Scenes)</div>
+  <nav class="navgrid" id="sceneNav" aria-label="Animation scenes"></nav>
+
+  <footer class="foot">Companion Motion Lab to <i>The Living Atlas of Sprint Biomechanics &amp; Functional Anatomy</i> · Articulated &amp; Curated by Dr. Syson Jose</footer>
+</div>
+
+<script>
+"use strict";
+const SCENES = [
+  {
+    id:"anim-01", num:"01", short:"4 Kinetic Subsystems", part:"Part I · Functional Anatomy",
+    title:"The 4-Subsystem Kinetic Wave",
+    mech:"Every sprint stride fires in a timed wave: (1) TVA, Obliques & Glute Medius lock the pelvic canister; (2) Gluteus Maximus & Adductor Magnus drive horizontal hip extension; (3) Iliopsoas punches the opposite thigh above 68°; (4) Soleus & Gastrocnemius lock solid so the Achilles rebounds in <95 ms.",
+    plain:"Think of sprinting as a four-stage relay inside one body: Core stabilizes, Glutes thrust, Hip Flexors reload the piston, and the Achilles bounces like a titanium spring.",
+    fix:"Optimize each link in order: core anti-rotation (Pallof/Copenhagen) -> heavy horizontal hip thrust -> banded psoas drive -> fast-SSC pogo stiffness."
+  },
+  {
+    id:"anim-02", num:"02", short:"Hamstring Brake -> Whip", part:"Part I · Hamstring Complex",
+    title:"Biceps Femoris: Parachute Brake to Pawback Whip",
+    mech:"In late swing (70° hip flexion, 20° knee flexion), the Biceps Femoris Long Head absorbs massive eccentric kinetic energy to arrest the whipping shin. Within 30 milliseconds before touchdown, it switches to concentric hip extension ('active pawback').",
+    plain:"Your hamstring acts like a parachute catching your lower leg in mid-air, then instantly turns into a whip pulling the foot backward onto the track.",
+    fix:"Optimal: Foot strikes <=0.30 m under hip. Risk mode: Foot casts >0.36 m ahead, stretching BFlh past failure! Fix with Nordics + SL-RDL + Wicket runs."
+  },
+  {
+    id:"anim-03", num:"03", short:"Iliopsoas & Achilles", part:"Part I · Piston & Spring",
+    title:"High-Knee Iliopsoas Piston & Isometric Achilles Spring",
+    mech:"Above 60° hip flexion, Rectus Femoris loses leverage and Iliopsoas (L1–L3) takes over thigh elevation. Simultaneously on the ground leg, Soleus & Gastrocnemius stay nearly isometric while the Achilles tendon stretches and returns >90% elastic energy.",
+    plain:"Your hip flexor punches the knee up like a hydraulic piston while your calf locks like steel so your Achilles tendon bounces like a superball.",
+    fix:"Strengthen Iliopsoas above 75° (cable/banded marches) and stiffen the Achilles with <180 ms Drop Jumps and Pogo hops. Avoid static calf stretching before racing."
+  },
+  {
+    id:"anim-04", num:"04", short:"Lever Folding (I = m·r²)", part:"Part II · Levers & Mass",
+    title:"Pendulum Lever Folding: Why Heel-to-Butt Doubles Speed",
+    mech:"Rotational inertia increases with the SQUARE of limb radius (I = m·r²). Folding the heel to 130° knee flexion immediately after toe-off cuts effective pendulum radius in half, reducing hip-flexor torque demand by up to 75%.",
+    plain:"Try swinging a sledgehammer held at the far tip versus tucked near your hand. Folding your heel tightly under your glute makes your leg 4x easier to whip forward!",
+    fix:"Optimal: 130° tight heel fold under the glute. Risk mode: Long dangling shank drags behind the body and exhausts the hip flexors. Fix with A-skips & Fast-Leg cycles."
+  },
+  {
+    id:"anim-05", num:"05", short:"Morin F–V–P Engine", part:"Part III · F–V–P Kinetics",
+    title:"Samozino–Morin Force–Velocity–Power Live Race",
+    mech:"From 0 m/s out of the blocks (F0 horizontal peak) to top velocity (V0 ceiling), horizontal force declines linearly as running speed rises. Peak Horizontal Power (Pmax = F0·V0/4) occurs near 50% of V0 (~1.4s). Slope Sfv diagnoses Force vs. Velocity deficits.",
+    plain:"F0 is your 1st-gear tractor torque out of the blocks; V0 is your 6th-gear highway speed. Optimal sprinters balance both so the gearbox shifts seamlessly.",
+    fix:"Optimal: Balanced slope (~ -0.82 N·s/m/kg). Risk mode (Force-Deficit or Velocity-Deficit): Match training to the missing side—heavy sleds for F0, flying 30s for V0."
+  },
+  {
+    id:"anim-06", num:"06", short:"43° Vector Nozzle (RFmax)", part:"Part III · Force Vector",
+    title:"43° Forward Force Projection (RFmax) vs. 72° Pop-Up",
+    mech:"RFmax measures the percentage of total ground reaction force directed horizontally forward at 0.3 s. Bi-articular hamstrings co-contract with Gluteus Maximus to delay premature knee extension and hold a 42–45° shin-trunk projection.",
+    plain:"Total force is the size of your firehose; RFmax is where you aim the nozzle. Aiming at 43° blasts you down the track; popping upright at 72° sprays energy into the sky.",
+    fix:"Optimal: 43° straight ankle-hip-ear line. Risk mode: Early knee push pops torso upright at step 2. Fix with Wall Drives, Falling Starts & Heavy Sled Marches."
+  },
+  {
+    id:"anim-07", num:"07", short:"100m 3-Zone Trajectory", part:"Part IV · 100m Race Story",
+    title:"100m Zones A / B / C Velocity & ATP-PCr Fuel Tank",
+    mech:"Velocity = Step Frequency × Step Length. Zone A (0–33m) accelerates via F0 push; Zone B (33–66m) peaks via elastic stiffness; Zone C (66–100m) tests Type IIa endurance as ATP-PCr empties and H+ accumulates. A >4% cadence or length drop flags fatigue.",
+    plain:"Zone A is Takeoff, Zone B is Cruising Altitude, and Zone C is winning while your fuel tank hits empty. The sprinter who decelerates the least wins.",
+    fix:"Optimal: <=3% velocity drift in Zone C. Risk mode: Clenched shoulders & lost ankle stiffness drop cadence >6%. Train Speed Endurance (80–120m) & Ins-and-Outs."
+  },
+  {
+    id:"anim-08", num:"08", short:"<92ms Spring-Mass Contact", part:"Part IV · Spring-Mass",
+    title:"90-Millisecond Ground Contact & Pre-Activation",
+    mech:"Because spinal reflexes take 35–45 ms, Tibialis Anterior cocks the toes up and Soleus pre-tenses 30 ms BEFORE touchdown. At impact, vertical force spikes to 4.2x BW and rebounds in <92 ms (Duty Factor ~0.43).",
+    plain:"At 10+ m/s your foot touches the track faster than an eye blink. Pre-cocking the ankle loads the spring in mid-air so you never sink into the track like mud.",
+    fix:"Optimal: Stiff 88 ms rebound. Risk mode: Dropped toes & soft heel collapse stretch stance to 124 ms. Drill Toe-Up A-skips, Pogos & Low-Box Drop Jumps."
+  },
+  {
+    id:"anim-09", num:"09", short:"Figure-4 vs. Overstride", part:"Part V · Touchdown Geometry",
+    title:"Figure-4 Touchdown (<=0.32m) vs. Overstride Braking",
+    mech:"At initial contact in Zone B, the swing knee should already pass level with the stance knee ('Figure-4') while the foot strikes <=0.32 m ahead of the hip plumbline moving backward relative to the track. Landing >0.35 m ahead creates a braking shockwave.",
+    plain:"Striking beneath your hips keeps the pedal to the metal. Reaching your foot out in front acts like slamming the car brakes on every step while yanking your hamstring.",
+    fix:"Optimal: 0.25 m contact under hip, 20° knee bend. Risk mode: 0.39 m cast-out overstride. Fix with 6–8 Wicket Runs, Dribbles, Nordics & Anterior Pelvic Tilt work."
+  },
+  {
+    id:"anim-10", num:"10", short:"Front-Side & Pelvic Drop", part:"Part V · Frontal Control",
+    title:"Front-Side Cycle & Frontal Trendelenburg Pelvic Control",
+    mech:"In rear/front view, stance Gluteus Medius (L4–S1) holds pelvic tilt <=5° under 4x BW impact. Weakness causes >10° contralateral pelvic drop, medial knee valgus (>4%), and arm crossover across the chest midline to cancel yaw rotation.",
+    plain:"From the front, hips, knees, and hands must run on straight railroad tracks. When one hip drops, the knee caves inward and the arms whip sideways to compensate.",
+    fix:"Optimal: Level pelvis & parallel cheek-to-hip arm swing. Risk mode: >10° Trendelenburg drop. Strengthen Glute Medius & Adductors with Copenhagen Planks & SL-RDL."
+  },
+  {
+    id:"anim-11", num:"11", short:"SSC Jump Lab (EUR & RSI)", part:"Part VI · Jump Testing Lab",
+    title:"Concentric (SJ) vs. Slow SSC (CMJ) vs. Fast SSC (RSI)",
+    mech:"Squat Jump (3s pause at 90°) isolates pure concentric muscle RFD (block push). CMJ tests Slow SSC (~450 ms, EUR = CMJ/SJ ideal 1.08–1.18). Drop Jump RSI (Height / Contact <200 ms) isolates Fast SSC Achilles stiffness (>=2.50 m/s).",
+    plain:"Squat Jump is pushing from a dead stop; CMJ adds rubber-band tendon bounce; Drop Jump RSI measures pure Superball rebound speed in under 0.18 seconds.",
+    fix:"Optimal: <180 ms drop-jump contact. Risk mode: Cheating Drop Jump with >260 ms mushy bend ruins Fast-SSC diagnosis. Train Pogo jumps & Isometric Soleus holds."
+  },
+  {
+    id:"anim-12", num:"12", short:"Vagus HRV & Guarding", part:"Part VII · Autonomic Lab",
+    title:"Vagus Nerve Readiness & Sympathetic Hamstring Guarding",
+    mech:"Parasympathetic Vagus (CN X) signaling slows Resting HR, elevates HRV (RMSSD), and speeds 60s HR Recovery. After a >30% weekly load spike or <7h sleep, sympathetic overdrive raises resting gamma-spindle tone—mimicking bilateral hamstring tightness.",
+    plain:"Sleep, HRV, and Resting HR are your nervous system battery gauge. Tight hamstrings with poor sleep and low HRV are overheated wiring—not short muscles!",
+    fix:"Optimal: Calm vagal wave & <10% weekly load ramp. Risk mode: HRV -18%, RHR +6 bpm -> Switch 100% sprints to 85% wickets, add 8.5h sleep & Grass Tempo runs."
+  }
+];
+
+const SCENE_PLATES = [
+  ["booklet_assets/anat_figure4_3d.png", "3D Figure-4 Full-Body Kinetic Subsystems"],
+  ["booklet_assets/anat_posterior_3d.png", "3D Posterior Chain: Gluteus Maximus & Hamstrings"],
+  ["booklet_assets/anat_anterior_3d.png", "3D Anterior Piston: Iliopsoas & Quadriceps Vastii"],
+  ["booklet_assets/anat_anterior_3d.png", "3D Swing Lever Folding & Iliopsoas Torque"],
+  ["booklet_assets/anat_posterior_3d.png", "3D Horizontal Block Thrusters (F0 -> V0)"],
+  ["booklet_assets/anat_posterior_3d.png", "3D Bi-Articular Hamstring Force Steering"],
+  ["booklet_assets/anat_figure4_3d.png", "3D 100m Race Zones A, B & C Telemetry"],
+  ["booklet_assets/anat_achilles_3d.png", "3D Soleus Anchor, Gastrocnemius & Achilles Spring"],
+  ["booklet_assets/anat_figure4_3d.png", "3D Figure-4 Touchdown vs. Overstride Geometry"],
+  ["booklet_assets/anat_core_pelvis_3d.png", "3D Lumbopelvic Canister & Gluteus Medius"],
+  ["booklet_assets/anat_achilles_3d.png", "3D Distal Elastic Recoil (SJ, CMJ & RSI)"],
+  ["booklet_assets/anat_neuro_3d.png", "3D Vagus Nerve (CN X) & Lumbosacral Plexus"]
+];
+
+let curIdx = 0, playing = true, speed = 0.5, mode = "opt", phase = 0, lastT = performance.now();
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+
+function renderNav() {
+  const nav = document.getElementById("sceneNav");
+  nav.innerHTML = SCENES.map((s,i)=>`<button class="sbtn ${i===curIdx?"on":""}" data-i="${i}"><span class="snum">${s.num}</span><span>${s.short}</span></button>`).join("");
+  nav.querySelectorAll(".sbtn").forEach(b=>b.onclick=()=>selectScene(+b.dataset.i));
+}
+
+function selectScene(i) {
+  curIdx = (i + SCENES.length) % SCENES.length;
+  const s = SCENES[curIdx];
+  const pl = SCENE_PLATES[curIdx] || SCENE_PLATES[0];
+  history.replaceState(null, "", "#" + s.id);
+  document.getElementById("sceneTag").textContent = `Motion Scene ${s.num} of 12`;
+  document.getElementById("partPill").textContent = s.part;
+  document.getElementById("scTitle").textContent = s.title;
+  document.getElementById("plateWrap").style.display = "flex";
+  document.getElementById("scImg").src = pl[0];
+  document.getElementById("scImgCap").textContent = pl[1];
+  document.getElementById("scMech").textContent = s.mech;
+  document.getElementById("scPlain").textContent = s.plain;
+  document.getElementById("scFix").textContent = s.fix;
+  renderNav();
+}
+
+function loadFromHash() {
+  const h = (location.hash || "").replace(/^#/, "").trim();
+  const idx = SCENES.findIndex(s => s.id === h || s.num === h || String(+s.num) === h);
+  selectScene(idx >= 0 ? idx : 0);
+}
+window.addEventListener("hashchange", loadFromHash);
+
+document.getElementById("playBtn").onclick = () => {
+  playing = !playing;
+  document.getElementById("playBtn").textContent = playing ? "Pause" : "Play";
+};
+document.querySelectorAll("[data-spd]").forEach(b=>b.onclick=()=>{
+  speed = parseFloat(b.dataset.spd);
+  document.querySelectorAll("[data-spd]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+});
+document.getElementById("optBtn").onclick = () => {
+  mode = "opt";
+  document.getElementById("optBtn").classList.add("active");
+  document.getElementById("riskBtn").classList.remove("active");
+};
+document.getElementById("riskBtn").onclick = () => {
+  mode = "risk";
+  document.getElementById("riskBtn").classList.add("active");
+  document.getElementById("optBtn").classList.remove("active");
+};
+
+// Drawing Helpers
+function seg(x1,y1,x2,y2,col,w=10){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function dot(x,y,r,col,stroke="#fff"){
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+}
+function arrow(x1,y1,x2,y2,col,w=4){
+  seg(x1,y1,x2,y2,col,w);
+  const a=Math.atan2(y2-y1,x2-x1),l=12;
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-l*Math.cos(a-.4),y2-l*Math.sin(a-.4));
+  ctx.lineTo(x2-l*Math.cos(a+.4),y2-l*Math.sin(a+.4));
+  ctx.closePath();ctx.fill();
+}
+function txt(s,x,y,col="#e2e8f0",sz=14,al="left",bold=true){
+  ctx.fillStyle=col;ctx.font=`${bold?"700":"500"} ${sz}px -apple-system,"Avenir Next",sans-serif`;
+  ctx.textAlign=al;ctx.fillText(s,x,y);
+}
+function gridBg(title){
+  ctx.fillStyle="#070d1c";ctx.fillRect(0,0,800,500);
+  ctx.strokeStyle="rgba(148,163,184,.08)";ctx.lineWidth=1;
+  for(let x=0;x<800;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,500);ctx.stroke();}
+  for(let y=0;y<500;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();}
+  ctx.fillStyle="rgba(15,23,42,.88)";ctx.fillRect(16,14,768,38);
+  ctx.strokeStyle="rgba(56,189,248,.3)";ctx.strokeRect(16,14,768,38);
+  txt(title,30,38,"#38bdf8",14,"left",true);
+  const isOpt=mode==="opt";
+  ctx.fillStyle=isOpt?"rgba(16,185,129,.2)":"rgba(244,63,94,.22)";
+  ctx.fillRect(600,20,174,26);
+  txt(isOpt?"MODE: OPTIMAL MECHANICS":"MODE: COMPENSATION / RISK",687,37,isOpt?"#34d399":"#fb7185",11.5,"center",true);
+}
+
+// Reusable dynamic running gait skeleton
+function drawRunner(cx, gy, t, opts={}){
+  const lean = opts.lean ?? 0.14;
+  const overstride = opts.overstride ?? 0;
+  const heelFold = opts.heelFold ?? 1.0;
+  const kneeDrive = opts.kneeDrive ?? 1.0;
+  const hipX = cx, hipY = gy - 155 + Math.sin(t*2)*6;
+  const shX = hipX + Math.sin(lean)*95, shY = hipY - Math.cos(lean)*95;
+
+  // Stance & Swing angles parameterized smoothly
+  const c1 = Math.sin(t), s1 = Math.cos(t);
+  const thA = c1 * (0.72 * kneeDrive) + (overstride*0.35);
+  const knA = thA - (s1 > 0 ? (0.35 + 1.35 * s1 * heelFold) : 0.28);
+  const thB = -c1 * (0.72 * kneeDrive) + (overstride*0.35);
+  const knB = thB - (-s1 > 0 ? (0.35 + 1.35 * (-s1) * heelFold) : 0.28);
+
+  const l1 = 82, l2 = 78;
+  const kxA = hipX + Math.sin(thA)*l1, kyA = hipY + Math.cos(thA)*l1;
+  const fxA = kxA + Math.sin(knA)*l2, fyA = Math.min(gy, kyA + Math.cos(knA)*l2);
+  const kxB = hipX + Math.sin(thB)*l1, kyB = hipY + Math.cos(thB)*l1;
+  const fxB = kxB + Math.sin(knB)*l2, fyB = Math.min(gy, kyB + Math.cos(knB)*l2);
+
+  // Back leg & arm
+  seg(shX,shY,shX-Math.sin(t)*42,shY+38,"rgba(148,163,184,.5)",7);
+  seg(hipX,hipY,kxB,kyB,opts.colBackThigh||"#475569",11);
+  seg(kxB,kyB,fxB,fyB,opts.colBackShin||"#64748b",9);
+  // Trunk & head
+  seg(hipX,hipY,shX,shY,opts.colCore||"#a855f7",15);
+  dot(shX+Math.sin(lean)*18,shY-24,18,"#334155","#94a3b8");
+  // Front leg & arm
+  seg(hipX,hipY,kxA,kyA,opts.colFrontThigh||"#38bdf8",12);
+  seg(kxA,kyA,fxA,fyA,opts.colFrontShin||"#06b6d4",10);
+  seg(shX,shY,shX+Math.sin(t)*48,shY+40,"#94a3b8",8);
+  dot(hipX,hipY,6,"#fff","#0f172a");
+  dot(kxA,kyA,5,"#fff","#0f172a");
+  dot(fxA,fyA,5,"#fff","#0f172a");
+  return {hipX,hipY,shX,shY,kxA,kyA,fxA,fyA,kxB,kyB,fxB,fyB};
+}
+
+function drawFrame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  if (playing) phase += dt * speed * 4.2;
+
+  const s = SCENES[curIdx];
+  const isRisk = mode === "risk";
+  gridBg(`SCENE ${s.num}  ·  ${s.title.toUpperCase()}`);
+  const gy = 425;
+  seg(40, gy, 760, gy, "#334155", 3);
+
+  if (curIdx === 0) {
+    // 4-Subsystem Kinetic Wave
+    const pulse = Math.floor((phase % (Math.PI*2)) / (Math.PI/2));
+    const g = drawRunner(300, gy, phase, {
+      lean: isRisk ? 0.02 : 0.16,
+      colCore: pulse===0 ? "#c084fc" : "#475569",
+      colBackThigh: pulse===1 ? "#fb7185" : "#475569",
+      colFrontThigh: pulse===2 ? "#38bdf8" : "#64748b",
+      colFrontShin: pulse===3 ? "#22d3ee" : "#64748b"
+    });
+    const labels = [
+      ["1. Core Canister (TVA / Glute Med)", "#c084fc", pulse===0],
+      ["2. Posterior Thrusters (Glute Max / Hams)", "#fb7185", pulse===1],
+      ["3. Anterior Piston (Iliopsoas / Vastii)", "#38bdf8", pulse===2],
+      ["4. Distal Spring (Soleus / Achilles)", "#22d3ee", pulse===3]
+    ];
+    labels.forEach((l,i)=>{
+      ctx.fillStyle = l[2] ? "rgba(255,255,255,.12)" : "rgba(15,23,42,.8)";
+      ctx.fillRect(465, 110 + i*72, 290, 56);
+      ctx.strokeStyle = l[2] ? l[1] : "rgba(148,163,184,.25)";
+      ctx.lineWidth = l[2] ? 2.5 : 1;
+      ctx.strokeRect(465, 110 + i*72, 290, 56);
+      txt(l[0], 480, 143 + i*72, l[1], 12.5);
+    });
+    if(isRisk) txt("Risk: Uncoordinated sequence leaks energy into lumbar spine!", 300, 465, "#fb7185", 13, "center");
+  }
+  else if (curIdx === 1) {
+    // Hamstring Brake to Pawback Whip
+    const t = phase % (Math.PI*2);
+    const hipX=260, hipY=195;
+    const lateSwing = Math.sin(t) > 0.25;
+    const hf = isRisk ? 1.15 : 0.92;
+    const th = 0.2 + Math.sin(t) * 0.85 * hf;
+    const kn = th - (Math.cos(t) > 0 ? 0.12 : 1.15);
+    const kx = hipX + Math.sin(th)*115, ky = hipY + Math.cos(th)*115;
+    const fx = kx + Math.sin(kn)*110, fy = Math.min(gy, ky + Math.cos(kn)*110);
+    seg(hipX, hipY, hipX+10, hipY-95, "#64748b", 16);
+    dot(hipX+12, hipY-118, 18, "#334155");
+    seg(hipX, hipY, kx, ky, lateSwing ? "#f43f5e" : "#10b981", 15);
+    seg(kx, ky, fx, fy, "#38bdf8", 11);
+    dot(hipX, hipY, 7, "#fff"); dot(kx, ky, 6, "#fff"); dot(fx, fy, 6, "#fff");
+    seg(hipX, 85, hipX, gy, "rgba(56,189,248,.4)", 2);
+    const strain = lateSwing ? (isRisk ? 96 : 64) : 28;
+    ctx.fillStyle="rgba(15,23,42,.88)";ctx.fillRect(450,120,305,220);
+    ctx.strokeStyle=strain>80?"#f43f5e":"#38bdf8";ctx.strokeRect(450,120,305,220);
+    txt("BICEPS FEMORIS TENSION GAUGE", 468, 150, "#94a3b8", 12);
+    ctx.fillStyle="#1e293b";ctx.fillRect(468,168,268,26);
+    ctx.fillStyle=strain>80?"#f43f5e":strain>55?"#f59e0b":"#10b981";
+    ctx.fillRect(468,168,2.68*strain,26);
+    txt(`${strain}% Eccentric Tensile Load`, 476, 186, "#fff", 12);
+    txt(lateSwing ? (isRisk ? "OVERSTRIDE! BFlh stretched past safe limit" : "LATE SWING: Braking shin -> Pawback Whip") : "STANCE/RECOVERY: Safe Concentric Drive", 468, 232, lateSwing && isRisk ? "#fb7185" : "#34d399", 12);
+    txt("Peak Risk Geometry: 70° Hip Flex + 20° Knee", 468, 268, "#cbd5e1", 11.5, "left", false);
+  }
+  else if (curIdx === 2) {
+    // Iliopsoas Piston + Achilles Spring
+    const lift = 0.5 + 0.5 * Math.sin(phase);
+    const hx = 190, hy = 230;
+    const thAng = (isRisk ? 0.55 : 1.15) * lift;
+    const kx = hx + Math.sin(thAng)*105, ky = hy - Math.cos(thAng)*(-35) - Math.sin(thAng)*55;
+    seg(hx, hy, hx+8, hy-100, "#64748b", 15);
+    seg(hx, hy, kx, ky, "#38bdf8", 13);
+    seg(kx, ky, kx - 15, ky + 75, "#06b6d4", 10);
+    dot(hx, hy, 6, "#fff"); dot(kx, ky, 6, "#fff");
+    txt("1. ILIOPSOAS PISTON", 190, 95, "#38bdf8", 14, "center");
+    txt(isRisk ? "Weak Psoas (<55° lift)" : "Strong Psoas (>72° lift)", 190, 460, isRisk?"#fb7185":"#34d399", 13, "center");
+
+    // Right side: Achilles coil bounce
+    const bounce = Math.abs(Math.sin(phase));
+    const comp = isRisk ? 38 * (1 - bounce) : 14 * (1 - bounce);
+    const ax = 560, ay = 200 + comp;
+    seg(ax, ay, ax-8, ay-90, "#a855f7", 14); // Soleus/Gastroc isometric
+    // Spring zig-zag for Achilles
+    ctx.strokeStyle = isRisk ? "#fb7185" : "#22d3ee"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(ax, ay);
+    for(let i=1;i<=6;i++){
+      const sy = ay + i * ((gy - 18 - ay)/6);
+      ctx.lineTo(ax + (i%2===0?-14:14), sy);
+    }
+    ctx.lineTo(ax, gy - 12); ctx.stroke();
+    seg(ax, gy - 12, ax + 46, gy - 4, "#fbbf24", 10);
+    txt("2. ACHILLES POGO SPRING", 560, 95, "#22d3ee", 14, "center");
+    txt(isRisk ? "Soft Heel Collapse (>115 ms)" : "Stiff Tendon Recoil (<92 ms)", 560, 460, isRisk?"#fb7185":"#34d399", 13, "center");
+  }
+  else if (curIdx === 3) {
+    // Lever Folding I = m*r^2
+    const t = phase * 1.1;
+    // Left: Unfolded heavy leg
+    const p1x = 200, p1y = 140;
+    const a1 = Math.sin(t * 0.6) * 0.6;
+    const k1x = p1x + Math.sin(a1)*115, k1y = p1y + Math.cos(a1)*115;
+    const f1x = k1x + Math.sin(a1-0.1)*110, f1y = k1y + Math.cos(a1-0.1)*110;
+    dot(p1x, p1y, 8, "#fb7185");
+    seg(p1x,p1y,k1x,k1y,"#fb7185",12); seg(k1x,k1y,f1x,f1y,"#f43f5e",10);
+    txt("LONG RADIUS (r = 1.0)", 200, 95, "#fb7185", 13.5, "center");
+    txt("100% Torque Cost -> Slow Recovery", 200, 455, "#fb7185", 12.5, "center");
+
+    // Right: Folded fast leg
+    const p2x = 560, p2y = 140;
+    const a2 = Math.sin(t * 1.45) * 0.85;
+    const k2x = p2x + Math.sin(a2)*115, k2y = p2y + Math.cos(a2)*115;
+    const f2x = k2x + Math.sin(a2 - 2.1)*95, f2y = k2y + Math.cos(a2 - 2.1)*95;
+    dot(p2x, p2y, 8, "#34d399");
+    seg(p2x,p2y,k2x,k2y,"#10b981",12); seg(k2x,k2y,f2x,f2y,"#22d3ee",10);
+    txt("130° HEEL FOLD (r = 0.5)", 560, 95, "#34d399", 13.5, "center");
+    txt("25% Torque Cost -> 4x Faster Whip!", 560, 455, "#34d399", 12.5, "center");
+  }
+  else if (curIdx === 4) {
+    // Morin F-V-P Live Race
+    const u = (phase * 0.28) % 1.0;
+    const gx = 90, gby = 385, gw = 360, gh = 260;
+    seg(gx, gby, gx+gw, gby, "#64748b", 2);
+    seg(gx, gby, gx, gby-gh, "#64748b", 2);
+    const f0y = isRisk ? gby - gh*0.58 : gby - gh*0.92;
+    const v0x = isRisk ? gx + gw*0.92 : gx + gw*0.92;
+    seg(gx, f0y, v0x, gby, "#38bdf8", 4);
+    // Power parabola
+    ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 3; ctx.beginPath();
+    for(let i=0;i<=40;i++){
+      const s=i/40, px=gx+s*(v0x-gx), py=gby - 4*s*(1-s)*(isRisk?gh*0.55:gh*0.86);
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    const curX = gx + u*(v0x-gx);
+    const curFy = f0y + u*(gby - f0y);
+    const curPy = gby - 4*u*(1-u)*(isRisk?gh*0.55:gh*0.86);
+    dot(curX, curFy, 8, "#38bdf8");
+    dot(curX, curPy, 8, "#c084fc");
+    txt("F0 (Block Force)", gx+10, f0y-10, "#38bdf8", 12);
+    txt("V0 (Top Speed)", v0x-30, gby+20, "#22d3ee", 12, "center");
+    txt("Pmax Peak Power", gx+(v0x-gx)/2, gby - (isRisk?gh*0.58:gh*0.89), "#c084fc", 12, "center");
+
+    drawRunner(500 + u*210, gy, phase*1.8, {lean: 0.45*(1-u)+0.1});
+    txt(`Speed: ${(u*10.6).toFixed(1)} m/s  |  Push: ${((1-u)*(isRisk?6.5:9.2)).toFixed(1)} N/kg`, 590, 120, "#e2e8f0", 13, "center");
+    if(isRisk) txt("FORCE-DEFICIT: Slow start! Prescribe Heavy Sleds & Hip Thrusts.", 590, 460, "#fb7185", 12, "center");
+  }
+  else if (curIdx === 5) {
+    // 43 deg RFmax vs 72 deg Pop-up
+    const ox = 250, oy = gy;
+    const ang = isRisk ? 72 : 43;
+    const rad = ang * Math.PI / 180;
+    const len = 185;
+    seg(ox, oy, ox + Math.cos(rad)*115, oy - Math.sin(rad)*115, isRisk?"#f43f5e":"#10b981", 13);
+    seg(ox + Math.cos(rad)*115, oy - Math.sin(rad)*115, ox + Math.cos(rad)*215, oy - Math.sin(rad)*215, isRisk?"#f43f5e":"#10b981", 15);
+    dot(ox + Math.cos(rad)*235, oy - Math.sin(rad)*235, 18, "#334155");
+    const pulse = 0.8 + 0.2*Math.sin(phase*2);
+    arrow(ox, oy, ox + Math.cos(rad)*len*pulse, oy - Math.sin(rad)*len*pulse, isRisk?"#fb7185":"#34d399", 6);
+    arrow(ox, oy, ox + Math.cos(rad)*len*pulse, oy, "#38bdf8", 4);
+    txt(`Projection Angle: ${ang}°`, 560, 180, isRisk?"#fb7185":"#34d399", 18, "center");
+    txt(isRisk ? "RFmax = 38% (Wasted Vertical Hop!)" : "RFmax = 53% (Elite Horizontal Thrust!)", 560, 215, "#e2e8f0", 13.5, "center");
+    txt("Hamstrings steer the nozzle by stopping early knee extension.", 560, 260, "#94a3b8", 12, "center", false);
+  }
+  else if (curIdx === 6) {
+    // 100m 3-Zone Race & PCr Fuel Tank
+    const u = (phase * 0.22) % 1.0;
+    const zones = [[60,220,"Zone A (0–33m)","#3b82f6"],[280,220,"Zone B (33–66m)","#8b5cf6"],[500,240,"Zone C (66–100m)","#10b981"]];
+    zones.forEach(z=>{
+      ctx.fillStyle="rgba(255,255,255,.04)";ctx.fillRect(z[0],90,z[1]-6,330);
+      txt(z[2], z[0]+z[1]/2, 114, z[3], 12, "center");
+    });
+    const rx = 80 + u*640;
+    drawRunner(rx, gy, phase*2.2, {lean: u<0.33?0.35*(1-u*2):0.1});
+    const fuel = Math.max(8, Math.round((1 - u*0.88)*100));
+    ctx.fillStyle="#1e293b";ctx.fillRect(60,442,680,22);
+    ctx.fillStyle=fuel>50?"#10b981":fuel>25?"#f59e0b":"#f43f5e";
+    ctx.fillRect(60,442,6.8*fuel,22);
+    txt(`ATP-PCr Alactic Energy Tank: ${fuel}%   |   ${isRisk && u>0.66 ? "DECAY >6% (Fatigue!)" : "Target Zone C Loss <=3%"}`, 400, 458, "#fff", 12, "center");
+  }
+  else if (curIdx === 7) {
+    // 90ms Ground Contact & Pre-Activation
+    const t = phase % (Math.PI*2);
+    const onGround = Math.sin(t) > 0;
+    const gx = 100, gyc = 370, gw = 260, gh = 200;
+    seg(gx, gyc, gx+gw, gyc, "#64748b", 2);
+    ctx.strokeStyle = isRisk ? "#fb7185" : "#22d3ee"; ctx.lineWidth = 4; ctx.beginPath();
+    for(let i=0;i<=50;i++){
+      const x = i/50;
+      const y = isRisk ? Math.sin(x*Math.PI)*110 : Math.pow(Math.sin(x*Math.PI), 2.4)*195;
+      i===0 ? ctx.moveTo(gx+x*gw, gyc-y) : ctx.lineTo(gx+x*gw, gyc-y);
+    }
+    ctx.stroke();
+    txt(isRisk ? "Mushy Contact: 124 ms (2.8x BW)" : "Elite Spike: 88 ms (4.2x BW)", gx+gw/2, 130, isRisk?"#fb7185":"#22d3ee", 14, "center");
+    // Foot strike animation on right
+    const fy = onGround ? gy - 12 : gy - 55 - Math.abs(Math.sin(t))*35;
+    const toeUp = isRisk ? 0.22 : -0.25;
+    seg(560, fy - 110, 560, fy, "#38bdf8", 14);
+    seg(560, fy, 560 + Math.cos(toeUp)*55, fy + Math.sin(toeUp)*55, isRisk?"#fb7185":"#34d399", 11);
+    txt(onGround ? "STANCE REBOUND!" : (isRisk ? "TOES DROPPED (Slap)" : "PRE-ACTIVATED (-30 ms Toe UP!)"), 560, 130, onGround?"#fbbf24":(isRisk?"#fb7185":"#34d399"), 13.5, "center");
+  }
+  else if (curIdx === 8) {
+    // Figure-4 Touchdown vs Overstride Braking
+    const tdX = isRisk ? 470 : 395;
+    const hipX = 330, hipY = 250;
+    seg(hipX, 85, hipX, gy, "#38bdf8", 2); // COM plumbline
+    txt("HIP / COM PLUMBLINE", hipX, 78, "#38bdf8", 11.5, "center");
+    seg(hipX, hipY, hipX+14, hipY-105, "#a855f7", 16);
+    dot(hipX+16, hipY-128, 18, "#334155");
+    seg(hipX, hipY, (hipX+tdX)/2+10, 340, isRisk?"#f43f5e":"#10b981", 13);
+    seg((hipX+tdX)/2+10, 340, tdX, gy, isRisk?"#f43f5e":"#10b981", 11);
+    // Swing Figure-4 knee
+    const swX = isRisk ? hipX - 20 : hipX + 68, swY = isRisk ? 315 : 248;
+    seg(hipX, hipY, swX, swY, "#38bdf8", 12);
+    seg(swX, swY, swX - 25, swY + 62, "#06b6d4", 10);
+    if(isRisk) arrow(tdX, gy, tdX - 85, gy - 30, "#f43f5e", 5);
+    else arrow(tdX, gy, tdX + 75, gy, "#10b981", 5);
+    txt(isRisk ? "OVERSTRIDE: 0.39 m Ahead -> Braking Shockwave + BFlh Tear!" : "OPTIMAL FIGURE-4: 0.25 m Under Hip -> Zero Braking!", 400, 462, isRisk?"#fb7185":"#34d399", 14, "center");
+  }
+  else if (curIdx === 9) {
+    // Front-Side Wheel & Frontal Trendelenburg Pelvic Drop
+    const tilt = isRisk ? 0.24 * Math.sin(phase) : 0.04 * Math.sin(phase);
+    const cx = 540, cy = 220;
+    const lx = cx - 45, ly = cy - Math.sin(tilt)*45;
+    const rx = cx + 45, ry = cy + Math.sin(tilt)*45;
+    seg(lx, ly, rx, ry, isRisk?"#f43f5e":"#10b981", 14);
+    const kx = isRisk ? lx + 26 : lx + 3;
+    seg(lx, ly, kx, 325, isRisk?"#fb7185":"#38bdf8", 12);
+    seg(kx, 325, lx, gy, isRisk?"#fb7185":"#38bdf8", 11);
+    txt("REAR VIEW: PELVIS & KNEE", 540, 110, "#e2e8f0", 14, "center");
+    txt(isRisk ? "Trendelenburg Drop >10° + Knee Valgus!" : "Glute Medius Holds Pelvis Level <=5°", 540, 460, isRisk?"#fb7185":"#34d399", 12.5, "center");
+
+    // Left: Front-side Polar Cycle
+    ctx.strokeStyle="#10b981";ctx.lineWidth=3;ctx.beginPath();ctx.arc(200,255,85,0,Math.PI*2);ctx.stroke();
+    seg(200,155,200,355,"#475569",2);
+    const th = isRisk ? -0.5 + 0.5*Math.sin(phase) : 0.9 + 0.4*Math.sin(phase);
+    seg(200,255,200+Math.sin(th)*80,255-Math.cos(th)*35,isRisk?"#f43f5e":"#38bdf8",12);
+    txt("FRONT-SIDE VS BACK-SIDE", 200, 110, "#38bdf8", 14, "center");
+    txt(isRisk ? "Back-Side Drag (thTO <-28°)" : "Front-Side Drive (thFlex >=68°)", 200, 460, isRisk?"#fb7185":"#34d399", 12.5, "center");
+  }
+  else if (curIdx === 10) {
+    // SSC Jump Lab: SJ vs CMJ vs RSI
+    const cyc = (phase * 0.9) % (Math.PI*2);
+    const cols = [[165,"1. SQUAT JUMP (SJ)","Pure Concentric >300ms","#3b82f6", 0.55],
+                  [400,"2. CMJ (Slow SSC)","EUR ~1.12 (~450ms)","#a855f7", 0.85],
+                  [635,"3. DROP JUMP RSI",isRisk?"Mushy >260ms!":"Fast SSC <180ms","#10b981", isRisk?0.4:1.0]];
+    cols.forEach((c, idx)=>{
+      const jump = Math.max(0, Math.sin(cyc - idx*0.4)) * 95 * c[4];
+      const by = gy - jump;
+      seg(c[0], by-55, c[0], by, c[3], 14);
+      dot(c[0], by-75, 16, c[3]);
+      txt(c[1], c[0], 110, c[3], 13, "center");
+      txt(c[2], c[0], 455, idx===2 && isRisk ? "#fb7185" : "#cbd5e1", 12, "center");
+    });
+  }
+  else {
+    // Vagus HRV Wave & Sympathetic Guarding
+    ctx.strokeStyle = isRisk ? "#f43f5e" : "#10b981"; ctx.lineWidth = 4; ctx.beginPath();
+    for(let x=60;x<=740;x+=6){
+      const amp = isRisk ? 14 : 46;
+      const freq = isRisk ? 0.09 : 0.035;
+      const y = 240 + Math.sin(x*freq + phase*2)*amp + Math.sin(x*0.13)*6;
+      x===60 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    txt(isRisk ? "SYMPATHETIC OVERDRIVE: HRV -18% | RHR +6 bpm | Sleep 5.8h" : "PARASYMPATHETIC VAGAL TONE: High HRV | Calm Muscle Tone", 400, 145, isRisk?"#fb7185":"#34d399", 14.5, "center");
+    txt(isRisk ? "Result: Gamma-loop guarding mimics tight hamstrings! Cancel 100% sprints." : "Result: Cleared for full neuromuscular sprint output!", 400, 355, "#e2e8f0", 13.5, "center");
+  }
+
+  requestAnimationFrame(drawFrame);
+}
+
+loadFromHash();
+requestAnimationFrame(drawFrame);
+</script>
+</body>
+</html>
